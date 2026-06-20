@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: mappatterns-api
+    runtime: python
+    rootDir: backend
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: MAP_PATTERNS_STATIC_DIR
+        value: /var/data
+      - key: MAP_PATTERNS_CORS_ORIGINS
+        value: "*"
