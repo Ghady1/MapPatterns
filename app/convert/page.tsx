@@ -1,25 +1,31 @@
-'use client'
+"use client";
 
-import { useState, useCallback } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import { ArrowLeft, Wand2, Settings2 } from 'lucide-react'
-import Link from 'next/link'
+import { useState, useCallback } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { ArrowLeft, Wand2, Settings2 } from "lucide-react";
+import Link from "next/link";
 
-import { Header } from '@/components/header'
-import { FileUpload } from '@/components/file-upload'
-import { ColorGroupCard } from '@/components/color-group-card'
-import { ImagePreview } from '@/components/image-preview'
-import { ExportPanel } from '@/components/export-panel'
-import { StepIndicator } from '@/components/step-indicator'
-import { Button } from '@/components/ui/button'
-import { Slider } from '@/components/ui/slider'
-import { Label } from '@/components/ui/label'
-import { Spinner } from '@/components/ui/spinner'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { ScrollArea } from '@/components/ui/scroll-area'
+import { Header } from "@/components/header";
+import { FileUpload } from "@/components/file-upload";
+import { ColorGroupCard } from "@/components/color-group-card";
+import { ImagePreview } from "@/components/image-preview";
+import { ExportPanel } from "@/components/export-panel";
+import { StepIndicator } from "@/components/step-indicator";
+import { Button } from "@/components/ui/button";
+import { Slider } from "@/components/ui/slider";
+import { Label } from "@/components/ui/label";
+import { Spinner } from "@/components/ui/spinner";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
-import type { AppState, PatternType } from '@/lib/types'
-import { initialAppState } from '@/lib/types'
+import type { AppState, PatternType } from "@/lib/types";
+import { initialAppState } from "@/lib/types";
 import {
   uploadImage,
   analyzeImage,
@@ -28,41 +34,44 @@ import {
   downloadLegend,
   getImageUrl,
   triggerDownload,
-} from '@/lib/api'
+} from "@/lib/api";
 
 export default function ConvertPage() {
-  const [state, setState] = useState<AppState>(initialAppState)
-  const [borderWidth, setBorderWidth] = useState(1.5)
-  const [numColors, setNumColors] = useState(6)
+  const [state, setState] = useState<AppState>(initialAppState);
+  const [borderWidth, setBorderWidth] = useState(1);
+  const [numColors, setNumColors] = useState(6);
 
   const updateState = useCallback((updates: Partial<AppState>) => {
-    setState((prev) => ({ ...prev, ...updates }))
-  }, [])
+    setState((prev) => ({ ...prev, ...updates }));
+  }, []);
 
   const withCacheBust = useCallback((url: string | null, token: number) => {
-    if (!url) return null
-    const separator = url.includes('?') ? '&' : '?'
-    return `${url}${separator}v=${token}`
-  }, [])
+    if (!url) return null;
+    const separator = url.includes("?") ? "&" : "?";
+    return `${url}${separator}v=${token}`;
+  }, []);
 
   const handleFileSelect = async (file: File) => {
-    updateState({ isProcessing: true, error: null })
+    updateState({ isProcessing: true, error: null });
 
     try {
       // Upload the file
-      const uploadResponse = await uploadImage(file)
-      
+      const uploadResponse = await uploadImage(file);
+
       updateState({
         jobId: uploadResponse.job_id,
-        originalImageUrl: withCacheBust(getImageUrl(uploadResponse.original_image_url), Date.now()),
-        step: 'analyze',
-      })
+        originalImageUrl: withCacheBust(
+          getImageUrl(uploadResponse.original_image_url),
+          Date.now(),
+        ),
+        step: "analyze",
+      });
 
       // Automatically analyze
       const analyzeResponse = await analyzeImage({
         job_id: uploadResponse.job_id,
         num_colors: numColors,
-      })
+      });
 
       updateState({
         colorGroups: analyzeResponse.color_groups.map((group) => ({
@@ -71,52 +80,55 @@ export default function ConvertPage() {
           stroke_width: group.stroke_width ?? 1.5,
         })),
         inputLegendEntries: analyzeResponse.input_legend_entries ?? [],
-        previewUrl: withCacheBust(getImageUrl(analyzeResponse.preview_url), Date.now()),
-        step: 'edit',
+        previewUrl: withCacheBust(
+          getImageUrl(analyzeResponse.preview_url),
+          Date.now(),
+        ),
+        step: "edit",
         isProcessing: false,
-      })
+      });
     } catch (err) {
       updateState({
-        error: err instanceof Error ? err.message : 'Upload failed',
+        error: err instanceof Error ? err.message : "Upload failed",
         isProcessing: false,
-      })
+      });
     }
-  }
+  };
 
   const handlePatternChange = (groupId: string, pattern: PatternType) => {
     updateState({
       colorGroups: state.colorGroups.map((cg) =>
-        cg.id === groupId ? { ...cg, pattern } : cg
+        cg.id === groupId ? { ...cg, pattern } : cg,
       ),
-    })
-  }
+    });
+  };
 
   const handleDensityChange = (groupId: string, density: number) => {
     updateState({
       colorGroups: state.colorGroups.map((cg) =>
-        cg.id === groupId ? { ...cg, density } : cg
+        cg.id === groupId ? { ...cg, density } : cg,
       ),
-    })
-  }
+    });
+  };
 
   const handleStrokeWidthChange = (groupId: string, stroke_width: number) => {
     updateState({
       colorGroups: state.colorGroups.map((cg) =>
-        cg.id === groupId ? { ...cg, stroke_width } : cg
+        cg.id === groupId ? { ...cg, stroke_width } : cg,
       ),
-    })
-  }
+    });
+  };
 
   const handleIgnoredChange = (groupId: string, is_ignored: boolean) => {
     updateState({
       colorGroups: state.colorGroups.map((cg) =>
-        cg.id === groupId ? { ...cg, is_ignored } : cg
+        cg.id === groupId ? { ...cg, is_ignored } : cg,
       ),
-    })
-  }
+    });
+  };
 
   const handleApplyPatterns = async () => {
-    if (!state.jobId) return
+    if (!state.jobId) return;
 
     updateState({
       isProcessing: true,
@@ -125,7 +137,7 @@ export default function ConvertPage() {
       legendUrl: null,
       meaningLegendUrl: null,
       previewUrl: null,
-    })
+    });
 
     try {
       const response = await processImage({
@@ -135,68 +147,80 @@ export default function ConvertPage() {
         preserve_text: false,
         output_dpi: 300,
         input_legend_entries: state.inputLegendEntries,
-      })
+      });
 
       updateState({
-        previewUrl: withCacheBust(getImageUrl(response.preview_url), response.revision ?? Date.now()),
-        downloadUrl: withCacheBust(getImageUrl(response.download_url), response.revision ?? Date.now()),
-        legendUrl: withCacheBust(getImageUrl(response.legend_url), response.revision ?? Date.now()),
+        previewUrl: withCacheBust(
+          getImageUrl(response.preview_url),
+          response.revision ?? Date.now(),
+        ),
+        downloadUrl: withCacheBust(
+          getImageUrl(response.download_url),
+          response.revision ?? Date.now(),
+        ),
+        legendUrl: withCacheBust(
+          getImageUrl(response.legend_url),
+          response.revision ?? Date.now(),
+        ),
         meaningLegendUrl: withCacheBust(
           getImageUrl(response.meaning_legend_url),
-          response.revision ?? Date.now()
+          response.revision ?? Date.now(),
         ),
-        step: 'export',
+        step: "export",
         isProcessing: false,
-      })
+      });
     } catch (err) {
       updateState({
-        error: err instanceof Error ? err.message : 'Processing failed',
+        error: err instanceof Error ? err.message : "Processing failed",
         isProcessing: false,
-      })
+      });
     }
-  }
+  };
 
   const handleExport = async () => {
-    if (!state.jobId) return
+    if (!state.jobId) return;
 
-    updateState({ isProcessing: true })
+    updateState({ isProcessing: true });
 
     try {
-      const blob = await downloadImage(state.jobId)
-      triggerDownload(blob, `map_patterns_${state.jobId.slice(0, 8)}.png`)
+      const blob = await downloadImage(state.jobId);
+      triggerDownload(blob, `map_patterns_${state.jobId.slice(0, 8)}.png`);
     } catch (err) {
       updateState({
-        error: err instanceof Error ? err.message : 'Download failed',
-      })
+        error: err instanceof Error ? err.message : "Download failed",
+      });
     } finally {
-      updateState({ isProcessing: false })
+      updateState({ isProcessing: false });
     }
-  }
+  };
 
   const handleExportLegend = async () => {
-    if (!state.jobId) return
+    if (!state.jobId) return;
 
-    updateState({ isProcessing: true })
+    updateState({ isProcessing: true });
 
     try {
-      const blob = await downloadLegend(state.jobId)
-      triggerDownload(blob, `map_patterns_legend_${state.jobId.slice(0, 8)}.png`)
+      const blob = await downloadLegend(state.jobId);
+      triggerDownload(
+        blob,
+        `map_patterns_legend_${state.jobId.slice(0, 8)}.png`,
+      );
     } catch (err) {
       updateState({
-        error: err instanceof Error ? err.message : 'Legend download failed',
-      })
+        error: err instanceof Error ? err.message : "Legend download failed",
+      });
     } finally {
-      updateState({ isProcessing: false })
+      updateState({ isProcessing: false });
     }
-  }
+  };
 
   const handleStartOver = () => {
-    setState(initialAppState)
-  }
+    setState(initialAppState);
+  };
 
   const handleAdjustSettings = () => {
-    updateState({ step: 'edit', error: null })
-  }
+    updateState({ step: "edit", error: null });
+  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -212,7 +236,9 @@ export default function ConvertPage() {
             <ArrowLeft className="mr-2 h-4 w-4" />
             Back to Home
           </Link>
-          <h1 className="text-3xl font-bold tracking-tight text-balance md:text-4xl">Convert Your Map</h1>
+          <h1 className="text-3xl font-bold tracking-tight text-balance md:text-4xl">
+            Convert Your Map
+          </h1>
           <p className="mt-2 max-w-2xl text-muted-foreground">
             Transform colored maps into printable monochrome patterns
           </p>
@@ -220,12 +246,15 @@ export default function ConvertPage() {
 
         {/* Step indicator */}
         <div className="mb-8 max-w-2xl">
-          <StepIndicator currentStep={state.step} isProcessing={state.isProcessing} />
+          <StepIndicator
+            currentStep={state.step}
+            isProcessing={state.isProcessing}
+          />
         </div>
 
         <AnimatePresence mode="wait">
           {/* Step 1: Upload */}
-          {state.step === 'upload' && (
+          {state.step === "upload" && (
             <motion.div
               key="upload"
               initial={{ opacity: 0, x: -20 }}
@@ -248,7 +277,8 @@ export default function ConvertPage() {
                 </div>
 
                 <p className="text-sm text-muted-foreground">
-                  Pick the approximate number of color regions in your map before uploading.
+                  Pick the approximate number of color regions in your map
+                  before uploading.
                 </p>
               </div>
               <FileUpload
@@ -260,7 +290,7 @@ export default function ConvertPage() {
           )}
 
           {/* Step 2-3: Edit & Preview */}
-          {(state.step === 'analyze' || state.step === 'edit') && (
+          {(state.step === "analyze" || state.step === "edit") && (
             <motion.div
               key="edit"
               initial={{ opacity: 0, x: -20 }}
@@ -285,7 +315,9 @@ export default function ConvertPage() {
                     <div className="space-y-2">
                       <div className="flex items-center justify-between">
                         <Label className="text-sm">Border Width</Label>
-                        <span className="text-xs text-muted-foreground">{borderWidth}px</span>
+                        <span className="text-xs text-muted-foreground">
+                          {borderWidth}px
+                        </span>
                       </div>
                       <Slider
                         value={[borderWidth]}
@@ -311,8 +343,12 @@ export default function ConvertPage() {
                           index={index}
                           onPatternChange={(p) => handlePatternChange(cg.id, p)}
                           onDensityChange={(d) => handleDensityChange(cg.id, d)}
-                          onStrokeWidthChange={(s) => handleStrokeWidthChange(cg.id, s)}
-                          onIgnoredChange={(ignored) => handleIgnoredChange(cg.id, ignored)}
+                          onStrokeWidthChange={(s) =>
+                            handleStrokeWidthChange(cg.id, s)
+                          }
+                          onIgnoredChange={(ignored) =>
+                            handleIgnoredChange(cg.id, ignored)
+                          }
                         />
                       ))}
                     </div>
@@ -323,7 +359,9 @@ export default function ConvertPage() {
                   className="w-full"
                   size="lg"
                   onClick={handleApplyPatterns}
-                  disabled={state.isProcessing || state.colorGroups.length === 0}
+                  disabled={
+                    state.isProcessing || state.colorGroups.length === 0
+                  }
                 >
                   {state.isProcessing ? (
                     <>
@@ -357,7 +395,7 @@ export default function ConvertPage() {
           )}
 
           {/* Step 4: Export */}
-          {state.step === 'export' && (
+          {state.step === "export" && (
             <motion.div
               key="export"
               initial={{ opacity: 0, x: -20 }}
@@ -374,7 +412,9 @@ export default function ConvertPage() {
 
               {state.legendUrl && (
                 <div className="ml-auto w-full max-w-md space-y-2">
-                  <p className="text-xs text-muted-foreground">Color to Pattern Legend</p>
+                  <p className="text-xs text-muted-foreground">
+                    Color to Pattern Legend
+                  </p>
                   <div className="rounded-lg border border-border bg-card p-2 shadow-sm">
                     <img
                       src={state.legendUrl}
@@ -387,7 +427,9 @@ export default function ConvertPage() {
 
               {state.meaningLegendUrl && (
                 <div className="ml-auto w-full max-w-md space-y-2">
-                  <p className="text-xs text-muted-foreground">Pattern to Meaning Legend</p>
+                  <p className="text-xs text-muted-foreground">
+                    Pattern to Meaning Legend
+                  </p>
                   <div className="rounded-lg border border-border bg-card p-2 shadow-sm">
                     <img
                       src={state.meaningLegendUrl}
@@ -412,5 +454,5 @@ export default function ConvertPage() {
         </AnimatePresence>
       </main>
     </div>
-  )
+  );
 }

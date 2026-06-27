@@ -27,7 +27,7 @@ def test_stage1_accepts_mock_image_and_returns_session_and_palette(tmp_path, mon
     response = client.post(
         "/api/v1/process-stage1",
         files={"file": ("map.png", _mock_image(), "image/png")},
-        data={"k": "2", "auto_detect": "false"},
+        data={"k": "2"},
     )
 
     assert response.status_code == 200
@@ -53,7 +53,7 @@ def test_stage2_accepts_mapping_payload_and_produces_files(tmp_path, monkeypatch
         json={
             "mappings": {
                 color: {
-                    "pattern_type": "diagonal_stripes",
+                    "pattern_type": "diagonal_lines_forward",
                     "fill_color": "#000000",
                     "background_color": "#FFFFFF",
                     "thickness": 3,

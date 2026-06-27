@@ -1,6 +1,6 @@
-# MapPattern Backend Overview
+# MapPatterns Backend Overview
 
-This backend is a stateless FastAPI service for converting flat, color-coded map images into pattern-coded images and legends. Sessions are UUIDv4 folders under `static/sessions/<uuid>/`; no database is required.
+This backend is a FastAPI service for converting flat, color-coded map images into pattern-coded images and legends. Sessions are UUIDv4 folders under `static/sessions/<uuid>/` locally, or under the configured `MAP_PATTERNS_STATIC_DIR` on Render.
 
 ## Structure
 
@@ -21,11 +21,19 @@ Frontend-compatible routes:
 - `GET /api/download/{job_id}`: downloads the processed map PNG.
 - `GET /api/download/{job_id}/legend`: downloads the legend PNG.
 - `GET /api/download/{job_id}/meaning-legend`: downloads the optional meaning legend PNG.
+- `GET /health`: health check endpoint for deployment platforms.
 
 Prompt routes:
 
-- `POST /api/v1/process-stage1`: multipart upload with optional `k`, `num_colors`, or `auto_detect`.
+- `POST /api/v1/process-stage1`: multipart upload with optional `k` or `num_colors`.
 - `POST /api/v1/process-stage2?session_id=...`: JSON mapping from detected colors to pattern settings. Returns `pattern_map_url` and `legend_url`.
+
+## Deployment configuration
+
+Environment variables:
+
+- `MAP_PATTERNS_STATIC_DIR`: directory mounted at `/static`; use `/var/data` on Render when a persistent disk is attached.
+- `MAP_PATTERNS_CORS_ORIGINS`: comma-separated allowed frontend origins; use your Firebase Hosting domains in production.
 
 ## Validation
 
@@ -57,3 +65,7 @@ cd backend
 docker build -t mappattern-api .
 docker run -p 8000:8000 mappattern-api
 ```
+
+Render:
+
+Use the root `render.yaml` Blueprint or follow `../RENDER_DEPLOYMENT.md`.

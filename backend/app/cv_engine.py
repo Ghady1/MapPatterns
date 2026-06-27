@@ -185,8 +185,8 @@ def quantize_image(rgb: np.ndarray, k: int) -> AnalysisResult:
                 pixel_count=count,
                 percentage=round(count / total * 100, 4),
                 pattern=defaults[index % len(defaults)],
-                density=0.7,
-                stroke_width=2,
+                density=0.85,
+                stroke_width=1,
                 is_ignored=False,
             )
         )

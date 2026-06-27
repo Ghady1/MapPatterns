@@ -24,7 +24,7 @@ def test_hex_rgb_conversion_is_correct_and_case_insensitive():
 
 def test_pattern_tile_can_repeat_without_blank_seams():
     tile = cv_engine.generate_pattern_tile(
-        "diagonal_stripes",
+        "diagonal_lines_forward",
         fill_color="#000000",
         background_color="#FFFFFF",
         thickness=2,
@@ -61,7 +61,7 @@ def test_render_preserves_hard_border_between_same_color_regions(tmp_path):
         color_name="Red",
         pixel_count=1500,
         percentage=100,
-        pattern="dots",
+        pattern="fine_dots",
         density=1,
         stroke_width=2,
     )

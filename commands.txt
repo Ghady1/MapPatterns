@@ -1,0 +1,35 @@
+========================
+BACKEND (Terminal 1)
+========================
+
+cd C:\Users\memat\Desktop\Dollar700\collernmap\backend
+
+python -m venv .venv
+
+.\.venv\Scripts\activate
+
+pip install -r requirements.txt
+
+python -m uvicorn app.main:app --reload
+
+
+========================
+FRONTEND (Terminal 2)
+========================
+
+cd C:\Users\memat\Desktop\Dollar700\collernmap
+
+npm install
+
+npm run dev
+
+
+========================
+WEBSITE URL
+========================
+
+Frontend:
+http://localhost:3000
+
+Backend:
+http://127.0.0.1:8000

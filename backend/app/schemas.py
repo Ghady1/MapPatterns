@@ -30,9 +30,9 @@ class ColorGroup(BaseModel):
     color_name: str | None = None
     pixel_count: int = Field(ge=0)
     percentage: float = Field(ge=0, le=100)
-    pattern: PatternType = "dots"
-    density: float = Field(default=0.7, ge=0.1, le=1.0)
-    stroke_width: float = Field(default=1.5, ge=0.1, le=20)
+    pattern: PatternType = "fine_dots"
+    density: float = Field(default=0.85, ge=0.1, le=1.0)
+    stroke_width: float = Field(default=1, ge=0.1, le=20)
     is_ignored: bool = False
     meaning: str | None = None
     fill_color: str = Field(default="#000000", pattern=HEX_RE)
@@ -86,7 +86,7 @@ class AnalyzeResponse(BaseModel):
 class ProcessRequest(BaseModel):
     job_id: str
     color_groups: list[ColorGroup] = Field(min_length=1)
-    border_width: float = Field(default=1.5, ge=0, le=20)
+    border_width: float = Field(default=1, ge=0, le=20)
     preserve_text: bool = False
     output_dpi: int = Field(default=300, ge=72, le=1200)
     input_legend_entries: list[LegendEntry] = Field(default_factory=list)
@@ -118,7 +118,7 @@ class JobStatusResponse(BaseModel):
 
 
 class V1Mapping(BaseModel):
-    pattern_type: PatternType = "dots"
+    pattern_type: PatternType = "fine_dots"
     fill_color: str = Field(default="#000000", pattern=HEX_RE)
     background_color: str = Field(default="#FFFFFF", pattern=HEX_RE)
     thickness: int = Field(default=3, ge=1, le=20)
